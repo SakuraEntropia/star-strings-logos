@@ -111,22 +111,22 @@ KANA = {
 
 # x, y, width, height, horizontal shear at the baseline.
 LAYOUT = {
-    'zh': ('来自星星的弦乐', 750, 480, [
+    'zh': ('来自星星的弦乐', 787, 480, [
         (-5,3,213,230,0), (202,76,117,145,-4), (304,13,185,201,6),
         (470,35,169,180,-4), (89,254,157,166,5),
         (247,226,201,232,-6), (454,229,208,215,4)]),
     'ja': ('スターストリングスより', 880, 430, [
         (9,23,185,195,-7), (165,26,179,185,4), (335,22,116,179,-12),
-        (435,15,169,199,-6), (602,76,174,128,4),
+        (435,15,169,199,-6), (607,90,174,115,4),
         (69,215,166,178,-2), (223,203,156,183,5),
         (369,214,155,181,-6), (526,207,171,189,0),
         (683,232,95,110,2), (778,228,88,118,-2)]),
-    'en': ('STRINGS FROM THE STARS', 862, 398, [
+    'en': ('STRINGS FROM THE STARS', 879, 398, [
         (11,16,118,167,-2), (126,10,111,172,4), (240,24,102,164,-5),
         (342,30,58,143,3), (402,13,104,168,1), (504,25,109,154,2),
         (613,11,109,161,-3),
-        (724,72,27,38,1), (753,70,27,38,0), (781,71,27,38,0), (809,70,30,38,0),
-        (734,113,28,38,0), (765,112,29,38,0), (796,113,29,38,0),
+        (726,62,30,44,1), (760,60,31,44,0), (794,61,30,44,0), (827,60,34,44,0),
+        (741,111,31,44,0), (776,110,32,44,0), (811,111,32,44,0),
         (107,192,131,171,2), (238,187,133,179,-4), (365,185,138,190,2),
         (506,184,130,178,3), (642,178,127,174,0)]),
 }
@@ -164,30 +164,47 @@ def path_data(rings, box):
     return ' '.join('M'+' '.join(point(*p) for p in ring)+'Z' for ring in rings)
 
 
-# A wide monoline caption, independent of installed fonts.
+# Geometric sans for the small English signature. Widths measure the
+# centerlines, so even the narrow I gets the same space on either side.
 CAPTION = {
-    'S': 'M10 1H1V5H10V9H0', 'T': 'M0 1H10M5 1V9',
-    'R': 'M1 9V1H9L10 3 9 5H1M6 5L10 9', 'I': 'M2 1V9',
-    'N': 'M1 9V1L10 9V1', 'G': 'M10 1H2L0 3V7L2 9H10V5H6',
-    'F': 'M1 9V1H10M1 5H8', 'O': 'M2 1H8L10 3V7L8 9H2L0 7V3Z',
-    'M': 'M0 9V1L5 7 10 1V9', 'H': 'M1 1V9M10 1V9M1 5H10',
-    'E': 'M10 1H1V9H10M1 5H8', 'A': 'M0 9L5 1 10 9M2 6H8',
+    'S': (10, 'M9.6 1.4C7.8 -.5 .3 -.7 .3 2.6C.3 6.1 10 3.4 10 7.2C10 10.7 2 10.8 0 8.4'),
+    'T': (10, 'M0 0H10M5 0V10'),
+    'R': (10, 'M0 10V0H6.3C11 0 11 5.6 6.3 5.6H0M6.1 5.9L10 10'),
+    'I': (0, 'M0 0V10'),
+    'N': (10, 'M0 10V0.2H0.35L9.65 9.8H10V0'),
+    'G': (11, 'M10.3 1.4C7 -1.4 0 -.3 0 5C0 10.3 7 11.3 11 8.6V5.5H6.5'),
+    'F': (9, 'M0 10V0H9M0 5H7.5'),
+    'O': (12, 'M0 5C0 -1.85 12 -1.85 12 5C12 11.85 0 11.85 0 5Z'),
+    'M': (12, 'M0 10V0.2H0.35L6 7 11.65 0.2H12V10'),
+    'H': (10, 'M0 0V10M10 0V10M0 5H10'),
+    'E': (9, 'M9 0H0V10H9M0 5H7.5'),
+    'A': (12, 'M0 10L5.7 0H6.3L12 10M2.35 6.6H9.65'),
 }
 
 
-def caption(x, y, scale):
-    paths = []
-    for row, word in enumerate(('STRINGS', 'FROM THE', 'STARS')):
-        advances = [4 if c == 'I' else 6 if c == ' ' else 13 for c in word]
-        left = (97-sum(advances))/2
-        for c, advance in zip(word, advances):
-            if c != ' ':
-                paths.append(f'<path transform="translate({left} {row*14})" d="{CAPTION[c]}"/>')
-            left += advance
-    return (f'<g id="caption" transform="translate({x} {y}) scale({scale})" '
-            'fill="none" stroke-linejoin="round" stroke-linecap="square">'
-            f'<g stroke="white" stroke-width="5">{"".join(paths)}</g>'
-            f'<g stroke="#191224" stroke-width="1.5">{"".join(paths)}</g></g>')
+def caption(cx, y, scale):
+    rows = []
+    for row, line in enumerate(('STRINGS', 'FROM THE', 'STARS')):
+        # Tighten the long middle line and open the last line slightly.
+        tracking = (4.4, 4, 4.8)[row]
+        glyphs = []
+        x = 0
+        for pos, ch in enumerate(line):
+            if ch == ' ':
+                x += 5.5
+                continue
+            if line[pos-1:pos+1] == 'TA':
+                x -= 2.4
+            width, d = CAPTION[ch]
+            glyphs.append(f'<path transform="translate({x:.2f} 0)" d="{d}"/>')
+            x += width + tracking
+        left = -(x - tracking) / 2
+        rows.append(f'<g transform="translate({left:.2f} {row*16})">{"".join(glyphs)}</g>')
+    outlines = '\n'.join(rows)
+    return (f'<g id="caption" transform="translate({cx} {y}) scale({scale})" '
+            'aria-label="STRINGS FROM THE STARS" fill="none" stroke-linecap="square">'
+            f'<g stroke="white" stroke-width="6" stroke-linejoin="round">{outlines}</g>'
+            f'<g stroke="#171120" stroke-width="1.9">{outlines}</g></g>')
 
 
 SHADOW = """<defs>
@@ -210,7 +227,7 @@ def build(key):
     ]
     for i, (ch, box) in enumerate(zip(title.replace(' ', ''), boxes, strict=True)):
         paths = [(ink, path_data(rings, box)) for ink, rings in layers(ch, i)]
-        border = 4 if key == 'en' and 7 <= i < 14 else 9
+        border = 5 if key == 'en' and 7 <= i < 14 else 9
         elements.append(f'<g id="{key}-{i+1}" data-letter="{ch}">')
         elements.append(f'<g fill="white" stroke="white" stroke-width="{border}">')
         elements.extend(f'<path d="{d}"/>' for _, d in paths)
@@ -219,9 +236,9 @@ def build(key):
         elements.append('</g>')
     elements.append('</g>')
     if key == 'zh':
-        elements.append(caption(635, 112, 1.11))
+        elements.append(caption(709, 102, 1.37))
     if key == 'ja':
-        elements.append(caption(615, 24, 1.13))
+        elements.append(caption(691, 17, 1.46))
     elements.append('</svg>')
     return ('\n'.join(elements)+'\n').encode('utf-8')
 
