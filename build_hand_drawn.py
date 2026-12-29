@@ -26,13 +26,13 @@ CHINESE = {
     P 7,56 47,53 94,49 96,61 10,67
     P 44,45 57,44 56,96 44,100 39,95 45,89""",
     '来': """
-    L 10,85 39,64 50,45 53,67 44,74 14,96
-    L 27,32 38,36 26,61 15,56
-    D 31,43 40,48 35,56 26,50
-    L 67,24 78,30 64,52 54,48
-    D 73,36 89,49 80,58 67,44
-    P 37,5 56,3 57,54 94,71 91,86 56,64 52,99 40,98 46,53
-    D 17,15 59,14 87,7 85,20 43,31 12,31""",
+    L 20,32 28,27 40,41 32,47
+    L 70,25 81,31 67,46 60,42
+    L 46,49 54,58 34,79 11,94 6,84 28,68
+    P 53,49 72,66 95,76 91,89 71,78 47,58
+    P 42,4 57,3 56,54 54,99 42,98 45,50
+    D 16,15 57,14 86,9 84,21 47,25 14,26
+    P 8,49 48,47 94,44 93,56 11,61""",
     '自': """
     P 20,24 40,2 51,12 32,28
     P 21,30 69,17 84,20 90,64 84,98 70,96 77,61 71,32 26,39
@@ -68,6 +68,23 @@ CHINESE = {
 }
 
 LATIN = {
+    'C': """
+    P 8,16 24,6 94,1 90,34 73,36 68,21 32,28 29,76 70,74 74,59 92,62 88,91 26,98 4,81
+    L 8,16 24,6 94,1 68,21 32,28
+    D 29,76 70,74 74,59 92,62 88,91 26,98""",
+    'D': """
+    P 5,3 70,8 96,25 91,77 65,98 10,92 / 33,23 60,26 71,35 68,66 57,76 32,72
+    L 5,3 70,8 60,26 33,23 32,72 10,92
+    D 32,72 57,76 68,66 91,77 65,98 10,92""",
+    'L': """
+    P 5,6 40,1 33,76 73,71 79,53 94,55 93,92 10,99
+    L 33,76 73,71 79,53 94,55 93,92 10,99""",
+    'V': """
+    P 2,9 29,2 50,68 72,6 98,3 62,94 39,99
+    L 50,68 72,6 98,3 62,94 39,99""",
+    'U': """
+    P 4,6 32,2 29,72 45,80 65,72 70,10 94,5 89,83 42,99 9,84
+    D 65,72 70,10 94,5 89,83 42,99""",
     'S': """
     P 7,12 94,1 91,37 74,35 69,20 34,23 33,36 89,57 90,84 77,98 12,95 5,69 24,65 31,81 65,79 63,65 9,53
     L 7,12 94,1 91,37 74,35 69,20 34,23
@@ -126,9 +143,12 @@ KANA = {
 
 
 # x, y, width, height, horizontal shear at the baseline.
+ENGLISH_TITLE = 'Strings from the Stars'
+SIGNATURE = ('STRINGS', 'FROM THE', 'STARS')
+assert ' '.join(SIGNATURE) == ENGLISH_TITLE.upper()
 LAYOUT = {
     'zh': ('来自星星的弦乐', 787, 480, [
-        (-5,3,213,230,0), (202,76,117,145,-4), (304,13,185,201,6),
+        (0,3,204,230,0), (202,76,117,145,-4), (304,13,185,201,6),
         (470,35,169,180,-4), (89,254,157,166,5),
         (247,226,201,232,-6), (454,229,208,215,4)]),
     'zh-Hant': ('來自星星的弦樂', 787, 488, [
@@ -141,7 +161,7 @@ LAYOUT = {
         (69,215,166,178,-2), (223,203,156,183,5),
         (369,214,155,181,-6), (526,207,171,189,0),
         (683,232,95,110,2), (778,228,88,118,-2)]),
-    'en': ('STRINGS FROM THE STARS', 879, 398, [
+    'en': (ENGLISH_TITLE.upper(), 879, 398, [
         (11,16,118,167,-2), (126,10,111,172,4), (240,24,102,164,-5),
         (342,30,58,143,3), (402,13,104,168,1), (504,25,109,154,2),
         (613,11,109,161,-3),
@@ -152,20 +172,38 @@ LAYOUT = {
 }
 
 
-# The German edition adds a subtitle to the English/Italian book title.
-BOOK_BOXES = [
-    (13,69,61,98,3), (79,66,66,105,-3), (148,71,67,95,2), (218,60,71,104,-1),
-    (294,17,121,155,1), (416,10,112,163,-3), (525,13,115,166,0), (644,23,110,155,2),
-    (66,189,114,168,-2), (181,180,109,172,4), (292,193,103,164,-5),
-    (396,191,59,153,3), (458,184,104,167,1), (561,196,110,153,2),
-    (669,179,109,161,-3),
-]
-LAYOUT['en-it'] = ('FROM STAR STRINGS', 792, 380, BOOK_BOXES)
-LAYOUT['de'] = ('FROM STAR STRINGS', 792, 425, BOOK_BOXES)
-DE_SUBTITLE = 'EIN BAND ZU DEN STERNEN'
+# The French acute accent sits above the cap height.
+LATIN['É'] = LATIN['E'] + '\nL 27,-6 59,-26 76,-16 42,-3'
+LOCALIZED = {
+    'de': ('SAITEN', 'VON DEN', 'STERNEN'),
+    'it': ('CORDE', 'DALLE', 'STELLE'),
+    'fr': ('CORDES', 'VENUES DES', 'ÉTOILES'),
+    'es': ('CUERDAS', 'DE LAS', 'ESTRELLAS'),
+}
 
 
-def layers(ch, index, key):
+def fit_word(word, left, top, width, height):
+    # Give narrow letters smaller cells, and keep an optical gap between words.
+    weights = [dict(I=.56, L=.86, M=1.15).get(ch, 1) if ch != ' ' else .68 for ch in word]
+    unit = width / sum(weights)
+    boxes = []
+    for i, (ch, weight) in enumerate(zip(word, weights)):
+        if ch != ' ':
+            dy = (0, -.04, .035, -.02, .045, .01, -.025)[i % 7] * height
+            shear = (-.03, .025, -.015, .02)[i % 4] * unit
+            boxes.append((left, top + dy, unit * weight, height - dy/2, shear))
+        left += unit * weight
+    return boxes
+
+
+for locale, (first, link, last) in LOCALIZED.items():
+    boxes = fit_word(first, 14, 20, 609, 165)
+    boxes += fit_word(link, 630, 117, 232, 59)
+    boxes += fit_word(last, 69, 237 if locale == 'fr' else 202, 775, 168)
+    LAYOUT[locale] = (' '.join(LOCALIZED[locale]), 883, 435 if locale == 'fr' else 398, boxes)
+
+
+def layers(ch, index, key, small):
     if ch in KANA:
         for ink, *rings in KANA[ch]:
             if ch == "ス" and index == 3:
@@ -178,11 +216,13 @@ def layers(ch, index, key):
         color = {'P': P, 'L': L, 'D': D}[ink]
         if ch == '星' and index == 3:
             color = {P: D, L: P, D: L}[color]
-        if ch == 'S' and index in ((6, 14) if key == 'en' else (4, 14)):
+        if ch == 'S' and index in (6, 14):
             color = {P: L, L: P, D: P}[color]
-        if ch == 'T' and index in (5, 15):
+        if ch == 'T' and (index == 15 or (key in LOCALIZED and index > 6)):
             color = D if ink == 'L' else P
-        if (key == 'en' and 7 <= index < 14) or (key in ('de', 'en-it') and index < 4):
+        if key in LOCALIZED and ch in ('E', 'É', 'O'):
+            color = L if ink == 'L' or (ch == 'E' and index % 3 == 1) else P
+        if small:
             color = D
         yield color, [[tuple(map(int, p.split(','))) for p in ring.split()]
                       for ring in coords.split('/')]
@@ -200,6 +240,9 @@ def path_data(rings, box):
 # Geometric sans for the small English signature. Widths measure the
 # centerlines, so even the narrow I gets the same space on either side.
 CAPTION = {
+    'C': (11, 'M10.6 1.6C7 -1.7 0 -.1 0 5C0 10.1 7 11.7 10.6 8.4'),
+    'L': (9, 'M0 0V10H9'),
+    'V': (12, 'M0 0L5.7 10H6.3L12 0'),
     'B': (10, 'M0 0H6.5C10.4 0 10.4 4.8 6.5 4.8H0V0ZM0 4.8H6.8C11 4.8 11 10 6.8 10H0Z'),
     'D': (11, 'M0 0H5C13 0 13 10 5 10H0Z'),
     'Z': (10, 'M0 0H10L0 10H10'),
@@ -219,7 +262,7 @@ CAPTION = {
 }
 
 
-def caption(cx, y, scale, lines=('STRINGS', 'FROM THE', 'STARS')):
+def caption(cx, y, scale, lines=SIGNATURE):
     rows = []
     for row, line in enumerate(lines):
         # Tighten the long middle line and open the last line slightly.
@@ -256,7 +299,7 @@ SHADOW = """<defs>
 
 def build(key):
     title, width, height, boxes = LAYOUT[key]
-    label = title + (' – ' + DE_SUBTITLE if key == 'de' else '')
+    label = title
     elements = [
         f'<svg xmlns="http://www.w3.org/2000/svg" width="{width}" height="{height}" '
         f'viewBox="0 0 {width} {height}" role="img" aria-label="{label}">',
@@ -264,8 +307,9 @@ def build(key):
         '<g id="title" filter="url(#shadow)" fill-rule="evenodd" stroke-linejoin="round">'
     ]
     for i, (ch, box) in enumerate(zip(title.replace(' ', ''), boxes, strict=True)):
-        paths = [(ink, path_data(rings, box)) for ink, rings in layers(ch, i, key)]
-        border = 5 if key == 'en' and 7 <= i < 14 else 9
+        small = ch in LATIN and box[3] < 90
+        paths = [(ink, path_data(rings, box)) for ink, rings in layers(ch, i, key, small)]
+        border = 5 if small else 9
         elements.append(f'<g id="{key}-{i+1}" data-letter="{ch}">')
         elements.append(f'<g fill="white" stroke="white" stroke-width="{border}">')
         elements.extend(f'<path d="{d}"/>' for _, d in paths)
@@ -277,8 +321,8 @@ def build(key):
         elements.append(caption(709, 102, 1.37))
     if key == 'ja':
         elements.append(caption(691, 17, 1.46))
-    if key == 'de':
-        elements.append(caption(396, 383, 2.24, (DE_SUBTITLE,)))
+    if key in LOCALIZED:
+        elements.append(caption(745, 31, 1.58))
     elements.append('</svg>')
     return ('\n'.join(elements)+'\n').encode('utf-8')
 
