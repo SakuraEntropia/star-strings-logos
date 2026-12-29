@@ -1,319 +1,235 @@
+"""Build three editable title marks and their reproducible SVG archive."""
 from pathlib import Path
-from html import escape
-from math import hypot
-from fontTools.ttLib import TTFont
-from fontTools.pens.svgPathPen import SVGPathPen
-from fontTools.pens.transformPen import TransformPen
+from zipfile import ZipFile, ZipInfo, ZIP_DEFLATED
 
-OUT=Path(__file__).parent
-# Hand-drawn coordinates use a 100×100 drafting square.
-# Japanese and Chinese use connected brush strokes; English uses one silhouette per glyph.
-J={
-'ス':[[(11,11),(91,9),(67,49),(21,89)],[(52,53),(89,88)]],
-'タ':[[(20,43),(34,10),(42,21),(86,25),(63,69),(23,90)],[(29,49),(63,63)]],
-'ー':[[(9,53),(91,47)]],
-'ト':[[(35,11),(38,88)],[(40,44),(88,66)]],
-'リ':[[(27,16),(29,61)],[(77,14),(73,61),(45,87)]],
-'ン':[[(18,23),(41,42)],[(20,82),(75,58),(88,20)]],
-'グ':[[(43,4),(18,52)],[(38,23),(77,25),(59,65),(29,87)],[(78,3),(84,17)],[(91,4),(97,18)]],
-'よ':[[(54,13),(56,77)],[(55,43),(88,43)],[(54,71),(39,82),(21,73)],[(21,73),(29,62),(48,62)],[(48,62),(77,82)]],
-'り':[[(28,16),(30,57)],[(76,13),(74,61),(46,87)]],
-}
-ENGLISH={
- 'A':{'outer':[(2,91),(2,83),(10,83),(37,11),(62,11),(91,83),(99,83),(99,91),(72,91),(64,65),(36,65),(28,91)],'holes':[[(42,49),(58,49),(51,28)]],'facet':[(42,49),(58,49),(64,65),(36,65)]},
- 'E':{'outer':[(12,12),(85,11),(88,13),(87,31),(31,31),(31,45),(76,44),(77,58),(31,59),(31,70),(88,70),(89,81),(97,81),(97,88),(12,88)],'facets':[[(12,12),(85,11),(88,13),(87,31),(31,31)]]},
- 'F':{'outer':[(12,12),(84,11),(87,13),(87,29),(31,29),(31,45),(73,44),(75,59),(74,61),(31,61),(31,79),(39,79),(39,88),(5,88),(5,79),(12,79),(12,20),(4,20),(4,12)],'facets':[[(12,12),(84,11),(87,13),(87,29),(31,29)]]},
- 'G':{'outer':[(82,12),(82,29),(36,29),(29,36),(29,64),(36,72),(68,72),(68,62),(55,62),(55,49),(86,49),(86,76),(73,88),(25,88),(11,74),(11,26),(25,12)],'facet':[(55,49),(86,49),(68,62),(55,62)]},
- 'H':{'outer':[(11,12),(32,11),(32,43),(71,42),(71,12),(87,12),(87,88),(71,88),(71,58),(32,59),(32,88),(5,88),(5,81),(11,81)],'facets':[[(32,43),(71,42),(71,58),(32,59)]]},
- 'I':{'outer':[(10,12),(76,11),(78,27),(57,27),(57,73),(82,74),(82,88),(24,88),(23,73),(39,73),(39,28),(10,29)]},
- 'M':{'outer':[(1,88),(1,81),(10,81),(10,11),(31,11),(49,44),(70,11),(88,11),(88,88),(65,88),(65,81),(73,81),(73,41),(51,69),(47,69),(31,41),(31,88)],'facets':[[(70,11),(88,11),(73,41)],[(1,88),(1,81),(10,81),(10,11),(31,11),(31,41),(31,88)]]},
- 'N':{'outer':[(3,90),(3,83),(12,83),(12,12),(34,12),(68,55),(68,12),(96,12),(96,20),(85,20),(85,88),(67,88),(32,44),(32,83),(39,83),(39,90)],'facets':[[(68,12),(96,12),(96,20),(85,20)]]},
- 'O':{'outer':[(19,11),(81,11),(89,19),(89,81),(81,89),(19,89),(11,81),(11,19)],'holes':[[(34,32),(71,32),(74,35),(74,69),(71,72),(34,72),(31,69),(31,35)]],'facets':[[(81,11),(89,19),(89,81),(74,69),(74,35),(71,32)]]},
- 'R':{'outer':[(13,12),(62,12),(86,38),(62,63),(59,63),(89,83),(95,83),(95,89),(68,89),(43,66),(31,66),(31,89),(13,89)],'holes':[[(31,31),(57,31),(68,38),(57,49),(31,49)]],'facets':[[(62,12),(86,38),(62,63),(59,63),(57,49),(68,38),(57,31)],[(59,63),(62,63),(89,83),(95,83),(95,89),(68,89),(43,66)]]},
- 'S':{'outer':[(96,11),(96,42),(82,42),(82,31),(29,31),(29,51),(72,51),(86,55),(86,77),(75,88),(0,89),(0,63),(18,63),(18,72),(69,72),(69,65),(28,65),(12,60),(12,26),(23,12)],'facets':[[(96,11),(96,42),(82,42),(82,31),(29,31),(23,12)],[(0,89),(0,63),(18,63),(18,72)]]},
- 'T':{'outer':[(11,12),(60,11),(91,10),(91,28),(60,28),(59,81),(71,81),(71,89),(35,89),(35,82),(42,82),(43,30),(10,30)],'facet':[(60,11),(91,10),(91,28),(60,28)]},
-}
-# Finished glyph contours. Each outer silhouette is drafted as one continuous
-# polygon; remaining contours are counters or separate radical shapes.
-ZH_CONTOURS={
- '来':[
-  [(44,94),(43,70),(18,90),(10,84),(35,59),(9,61),(7,49),(43,45),(43,25),(13,28),(10,16),(42,12),(42,9),(55,7),(56,12),(88,12),(91,22),(56,24),(56,44),(90,46),(92,58),(65,58),(91,83),(87,90),(57,69),(58,91)],
-  [(69,45),(63,41),(73,27),(81,31)],
-  [(35,46),(25,34),(30,28),(40,40)],
- ],
- '自':[
-  [(13,92),(15,21),(25,17),(29,7),(39,9),(36,15),(80,13),(88,17),(89,90),(85,95),(53,98)],
-  [(27,28),(52,25),(74,25),(74,39),(28,40)],
-  [(26,49),(75,48),(75,59),(26,60)],
-  [(26,70),(75,69),(75,83),(27,83)],
- ],
- '星':[
-  [(14,103),(13,92),(44,88),(29,87),(27,76),(45,75),(44,71),(30,71),(29,61),(44,60),(44,52),(17,51),(17,10),(50,2),(82,8),(84,51),(58,53),(58,60),(77,59),(79,71),(58,71),(58,76),(79,75),(81,87),(58,88),(58,89),(88,91),(89,103)],
-  [(29,17),(50,14),(71,16),(71,26),(29,26)],
-  [(28,34),(71,34),(71,43),(29,44)],
- ],
- '的':[
-  [(12,92),(11,27),(25,22),(29,9),(38,9),(35,21),(58,20),(61,25),(60,93)],
-  [(23,32),(50,31),(50,46),(23,47)],
-  [(23,56),(51,55),(51,82),(23,82)],
-  [(70,14),(79,16),(76,24),(94,22),(98,27),(96,90),(66,96),(67,86),(84,84),(85,34),(63,38)],
-  [(64,50),(79,59),(74,67),(61,57)],
- ],
- '弦':[
-  [(46,92),(35,93),(28,88),(30,82),(38,85),(41,73),(9,73),(8,43),(12,38),(40,37),(41,24),(14,24),(10,14),(29,10),(47,11),(52,18),(49,41),(46,47),(20,48),(20,62),(47,62),(53,68)],
-  [(64,86),(59,77),(70,62),(58,62),(52,54),(69,35),(55,36),(53,25),(98,23),(101,35),(80,35),(71,51),(82,52),(89,59),(76,73),(94,72),(95,82)],
- ],
- '乐':[
-  [(51,96),(45,90),(51,81),(51,56),(24,58),(17,53),(24,22),(29,17),(68,6),(72,14),(34,27),(31,44),(51,43),(51,32),(65,30),(65,43),(88,44),(90,56),(65,56),(65,89)],
-  [(88,88),(74,73),(80,65),(94,82)],
-  [(20,88),(14,84),(26,67),(34,71)],
- ],
-}
-ZH_OVERLAYS={
- # Colored apostrophe-like polygons deliberately cross the main strokes.
- '星':[
-  ([(38,52),(45,59),(26,76),(21,71)],'#9588cf'),
- ],
- '弦':[
-  ([(77,3),(87,3),(86,30),(78,30)],'#9689d0'),
-  ([(83,77),(89,71),(109,89),(101,97)],'#9588cf'),
- ],
-}
-ZH_CUTS={
- # Approximate endpoints snap to actual corners of the finished silhouette.
- '来':[((49,9),(51,93),(100,50),'#7787c9'),
-       ((51,55),(89,88),(100,100),'#9182c8')],
- '自':[((52,19),(81,89),(100,48),'#7c86ca')],
- '星':[((50,9),(51,94),(100,50),'#7a87ca'),
-       ((51,54),(88,93),(100,100),'#9182c8')],
- '的':[((57,24),(79,91),(100,48),'#7b87ca'),
-       ((88,51),(79,91),(100,100),'#9181c9')],
- '弦':[((48,17),(64,80),(100,48),'#7787c9'),
-       ((82,56),(100,94),(101,101),'#9182c9')],
- '乐':[((58,31),(58,93),(100,48),'#7887ca'),
-       ((58,50),(91,85),(100,100),'#9082c9')],
-}
-TITLES={
- 'ja':(['スタースト','リングスより'],'スターストリングスより',J,166,15),
- 'en':(['STRINGS','FROM THE','STARS'],'STRINGS FROM THE STARS',ENGLISH,135,0),
-}
-COLORS=['#4d68b8','#6659b2','#3d58a5']
-EN_X_RHYTHM=[.88,.82,.87,.83,.91,.85]
-EN_Y_RHYTHM=[1.36,1.42,1.40,1.33,1.45,1.39]
-EN_SIZE={'S':(.92,1.14),'R':(1.10,1.08),'M':(1.30,.91),'O':(.92,.92)}
-EN_RELATIVE_SMALL={(0,i):.94 for i in range(1,6)} | {(2,i):.94 for i in range(1,4)}
-EN_ROW_START=(0,7,14)
-EN_JITTER=[[-4,7,-10,5,-8,8,0],[10,-6,14,-4,0,8,-5,11],[-8,9,-7,7,-2]]
-EN_ANGLE=[[-2.5,2.0,-2.5,1.6,-2.0,2.5,-1.0],[2.0,-2.5,1.7,-1.7,0,2.3,-1.3,2.0],[-2.3,2.0,-1.6,2.2,-1.8]]
-def english_width_rhythm(ch,idx,rowno):
- base=1.27 if ch=='O' else EN_X_RHYTHM[idx%6]*(.89 if rowno==1 else 1)
- factor=1.19 if rowno==1 and idx>=11 else 1
- flatten=1 if ch in 'SR' else 1.035
- return base*EN_SIZE.get(ch,(1.04,1.12))[0]*factor*EN_RELATIVE_SMALL.get((rowno,idx-EN_ROW_START[rowno]),1)*flatten
-def english_height_rhythm(ch,idx,rowno):
- base=1.30 if ch=='O' else EN_Y_RHYTHM[idx%6]
- factor=.82 if rowno==1 and idx>=11 else 1
- flatten=1 if ch in 'SR' else .97
- return base*EN_SIZE.get(ch,(1.04,1.12))[1]*factor*EN_RELATIVE_SMALL.get((rowno,idx-EN_ROW_START[rowno]),1)*flatten
-BRANCHES={
- 'ja':{'ス':1,'タ':1,'ト':1,'ン':0,'グ':0,'よ':1,'り':0},
-}
-STROKE_WIDTHS={
- 'ja':{
-  'ス':{0:[23,22,15,10],1:[11,9]},
-  'タ':{0:[12,15,18,17,13,9],1:[8,7]},
-  'グ':{0:[22,9],2:[3,2.5],3:[3,2.5]},
- },
+OUT = Path(__file__).resolve().parent
+P, L, D = '#6944BD', '#A080E7', '#352052'
 
+
+# Each line is a stroke or a folded face. A slash introduces a counter.
+# Coordinates are in the glyph's own 100-unit drafting square.
+CHINESE = {
+    '来': """
+    L 10,85 39,64 50,45 53,67 44,74 14,96
+    L 27,32 38,36 26,61 15,56
+    D 31,43 40,48 35,56 26,50
+    L 67,24 78,30 64,52 54,48
+    D 73,36 89,49 80,58 67,44
+    P 37,5 56,3 57,54 94,71 91,86 56,64 52,99 40,98 46,53
+    D 17,15 59,14 87,7 85,20 43,31 12,31""",
+    '自': """
+    P 20,24 40,2 51,12 32,28
+    P 21,30 69,17 84,20 90,64 84,98 70,96 77,61 71,32 26,39
+    L 10,26 26,31 30,68 28,80 68,71 68,84 34,93 8,97 4,86 15,84
+    D 27,48 60,40 62,49 29,58
+    D 28,64 59,56 62,67 29,74""",
+    '星': """
+    P 16,10 53,1 82,7 84,47 17,51 / 30,17 50,12 70,15 70,23 30,26 / 30,33 70,30 71,39 30,42
+    L 16,10 30,17 30,42 17,51
+    D 41,49 56,48 57,89 44,94
+    P 28,59 79,53 81,62 28,68
+    P 28,75 76,69 78,77 30,83
+    L 10,91 59,86 93,87 86,99 13,101
+    L 38,52 45,59 26,76 21,71""",
+    '的': """
+    D 12,23 27,17 31,5 42,8 38,18 53,16 55,89 10,96 / 23,33 41,29 42,48 22,50 / 22,61 42,58 43,78 22,82
+    P 12,23 27,17 31,5 42,8 38,18 23,33 22,82 10,96
+    L 71,7 83,11 77,26 94,22 99,29 95,91 67,98 63,87 83,82 85,36 55,43
+    P 63,49 80,58 74,69 58,57""",
+    '弦': """
+    P 9,16 27,9 49,10 53,17 49,41 45,46 20,49 20,61 47,59 53,68 46,92 35,93 28,88 30,82 38,85 41,73 8,74 7,42 12,38 38,35 40,24 14,27
+    L 8,74 7,42 12,38 20,49 20,61
+    D 77,3 87,3 86,30 78,30
+    L 69,32 83,31 69,51 84,49 89,57 73,76 95,71 97,83 59,91 56,81 71,61 57,64 52,55
+    P 51,25 101,19 100,32 56,37
+    D 83,77 89,71 109,89 101,97""",
+    '乐': """
+    L 23,22 30,16 75,3 82,15 34,29 31,44 17,53
+    P 17,53 31,44 86,39 92,53 24,59
+    D 24,64 36,71 18,93 7,86
+    L 76,63 98,80 92,92 68,71
+    P 51,96 45,90 51,81 51,34 65,29 65,89""",
 }
 
-def ribbon(points, base, taper=False, widths_override=None, end_cut_ratio=.12):
- """Single polygon from a continuous line. Main stems have uniform width."""
- normals=[]; directions=[]
- for (x1,y1),(x2,y2) in zip(points,points[1:]):
-  length=hypot(x2-x1,y2-y1) or 1
-  ux,uy=(x2-x1)/length,(y2-y1)/length
-  directions.append((ux,uy)); normals.append((-uy,ux))
- widths=list(widths_override) if widths_override else [base for _ in points]
- if taper and not widths_override:
-  widths[-1]=base*.78
- left=[];right=[]
- for i,(x,y) in enumerate(points):
-  if i==0: nx,ny=normals[0];ux,uy=directions[0];miter=1
-  elif i==len(points)-1: nx,ny=normals[-1];ux,uy=directions[-1];miter=1
-  else:
-   ax,ay=normals[i-1][0]+normals[i][0],normals[i-1][1]+normals[i][1]
-   mag=hypot(ax,ay) or 1
-   nx,ny=ax/mag,ay/mag
-   dot=abs(nx*normals[i][0]+ny*normals[i][1]) or 1
-   miter=min(1.55,1/dot)
-   ux,uy=0,0
-  half=widths[i]*miter/2
-  # Offset the cut ends asymmetrically. This makes the terminals oblique.
-  cut=widths[i]*end_cut_ratio if i in (0,len(points)-1) else 0
-  left.append((x+nx*half+ux*cut,y+ny*half+uy*cut))
-  right.append((x-nx*half-ux*cut,y-ny*half-uy*cut))
- outline=left+right[::-1]
- return 'M '+' L '.join(f'{x:.2f},{y:.2f}' for x,y in outline)+' Z'
+LATIN = {
+    'S': """
+    P 7,12 94,1 91,37 74,35 69,20 34,23 33,36 89,57 90,84 77,98 12,95 5,69 24,65 31,81 65,79 63,65 9,53
+    L 7,12 94,1 91,37 74,35 69,20 34,23
+    D 63,65 89,57 90,84 77,98 65,79""",
+    'T': """
+    P 36,17 63,17 60,80 76,84 75,94 21,97 21,86 36,83
+    L 1,7 97,2 92,26 59,23 6,31""",
+    'R': """
+    P 5,9 72,2 94,15 85,49 57,55 33,58 32,94 5,98 11,20 1,20 / 34,23 67,19 64,38 33,41
+    L 5,9 72,2 94,15 67,19 34,23 11,20 1,20
+    D 33,41 57,43 88,81 99,79 98,91 73,98 33,58""",
+    'I': """
+    P 6,9 87,2 92,17 62,21 65,80 91,85 93,98 8,93 6,81 35,79 29,24 7,28""",
+    'N': """
+    D 5,4 31,7 72,54 69,3 95,4 88,81 97,85 96,96 72,97 29,44 35,86 9,98 11,17 2,14
+    P 5,4 31,7 72,54 72,97 29,44""",
+    'G': """
+    P 14,11 88,1 93,33 74,35 68,20 34,27 30,77 64,75 67,61 48,60 46,46 94,42 87,90 29,98 6,80
+    L 46,46 94,42 67,61 48,60
+    D 14,11 34,27 30,77 29,98 6,80""",
+    'F': """D 4,6 97,2 96,25 33,23 32,45 79,40 78,59 33,62 38,94 9,98 12,22 3,20""",
+    'O': """D 5,19 23,4 88,6 96,79 76,98 11,92 / 29,25 65,22 70,74 33,75""",
+    'M': """D 2,9 30,3 52,41 76,2 97,7 91,93 72,97 73,33 52,69 30,38 32,94 9,97 11,21 3,21""",
+    'H': """D 6,3 32,6 29,44 70,39 68,7 94,2 90,96 66,92 69,58 30,64 35,94 7,97""",
+    'E': """D 6,3 96,10 91,29 32,24 34,42 80,45 79,60 32,60 31,80 94,73 96,90 9,99""",
+    'A': """
+    P 1,85 13,84 34,9 69,1 92,81 99,81 99,93 72,98 65,74 34,72 26,99 0,95 / 40,54 48,23 56,22 62,55
+    L 1,85 13,84 34,9 50,5 40,54 26,99 0,95""",
+}
 
-def letter_svg(ch,strokes,idx,x,y,scale,angle,width,kind):
- # The filter outlines the UNION of these touching polygons, not each stroke.
- trans=f'translate({x:.1f} {y:.1f}) rotate({angle}) scale({scale:.3f})'
- color=[]
- for k,pts in enumerate(strokes):
-  branch=BRANCHES[kind].get(ch)==k
-  override=STROKE_WIDTHS.get(kind,{}).get(ch,{}).get(k)
-  path=ribbon(pts,width,branch,override,0 if kind=='en' else .12)
-  if kind=='en': primary=('#4d68b8' if idx<7 else '#6c5eb7' if idx<11 else '#405ba7' if idx<14 else '#685bb4')
-  elif kind=='zh': primary=('#4d68b8' if idx<4 else '#6659b2')
-  else: primary=COLORS[idx%len(COLORS)]
-  hue='#9082cf' if branch else primary
-  color.append(f'<path id="stroke-{idx+1}-{k+1}" d="{path}" fill="{hue}"/>')
- return f'<g id="letter-{idx+1}" data-letter="{escape(ch)}" transform="{trans}"><g filter="url(#unified-outline)">{"".join(color)}</g></g>'
+# Draft each kana as interlocking, tapered strokes on a 100-unit square.
+KANA = {
+    'ス': [(P, [(5,10),(72,13),(93,5),(95,25),(55,61),(21,99),(11,93),
+                  (37,57),(65,28),(8,30)]),
+           (L, [(55,48),(85,76),(94,72),(99,80),(84,92),(45,60)])],
+    'タ': [(L, [(30,2),(51,10),(42,21),(93,16),(97,31),(65,74),
+                   (18,100),(11,92),(53,60),(74,32),(35,35),(10,57),(2,51)]),
+           (P, [(30,38),(63,52),(54,66),(23,50)])],
+    'ー': [(D, [(1,51),(54,43),(98,30),(96,55),(37,61),(5,70)])],
+    'ト': [(P, [(20,2),(44,0),(43,54),(36,100),(19,99),(26,53)]),
+           (D, [(18,39),(92,54),(94,71),(72,67),(15,46)])],
+    'リ': [(L, [(9,9),(34,15),(27,64),(14,61)]),
+           (P, [(68,4),(91,7),(82,59),(39,99),(29,93),(61,52)])],
+    'ン': [(D, [(11,13),(34,8),(45,43),(36,49)]),
+           (P, [(4,73),(45,64),(88,25),(96,30),(71,70),(22,94)])],
+    'グ': [(P, [(37,3),(54,10),(44,25),(79,23),(86,37),(57,80),
+                  (19,99),(13,91),(47,62),(63,38),(34,40),(9,61),(2,55)]),
+           (L, [(61,0),(75,1),(73,26),(67,26)]),
+           (D, [(83,5),(97,5),(89,31),(81,31)])],
+    'よ': [(L, [(47,3),(66,6),(62,64),(91,80),(84,92),(58,77),(38,96),
+                   (7,83),(12,62),(32,55),(46,59)], [(26,69),(23,77),(35,81),(43,71)]),
+           (P, [(41,30),(91,21),(89,36),(43,41)])],
+    'り': [(D, [(9,10),(29,14),(25,55),(19,64),(12,52)]),
+           (P, [(63,5),(84,2),(82,58),(67,81),(31,100),(23,92),(58,60)])],
+}
 
-def polygon_path(points):
- return 'M '+' L '.join(f'{x},{y}' for x,y in points)+' Z'
 
-def chinese_silhouette(ch):
- return ZH_CONTOURS[ch]
+# x, y, width, height, horizontal shear at the baseline.
+LAYOUT = {
+    'zh': ('来自星星的弦乐', 750, 480, [
+        (-5,3,213,230,0), (202,76,117,145,-4), (304,13,185,201,6),
+        (470,35,169,180,-4), (89,254,157,166,5),
+        (247,226,201,232,-6), (454,229,208,215,4)]),
+    'ja': ('スターストリングスより', 880, 430, [
+        (9,23,185,195,-7), (165,26,179,185,4), (335,22,116,179,-12),
+        (435,15,169,199,-6), (602,76,174,128,4),
+        (69,215,166,178,-2), (223,203,156,183,5),
+        (369,214,155,181,-6), (526,207,171,189,0),
+        (683,232,95,110,2), (778,228,88,118,-2)]),
+    'en': ('STRINGS FROM THE STARS', 862, 398, [
+        (11,16,118,167,-2), (126,10,111,172,4), (240,24,102,164,-5),
+        (342,30,58,143,3), (402,13,104,168,1), (504,25,109,154,2),
+        (613,11,109,161,-3),
+        (724,72,27,38,1), (753,70,27,38,0), (781,71,27,38,0), (809,70,30,38,0),
+        (734,113,28,38,0), (765,112,29,38,0), (796,113,29,38,0),
+        (107,192,131,171,2), (238,187,133,179,-4), (365,185,138,190,2),
+        (506,184,130,178,3), (642,178,127,174,0)]),
+}
 
-def halfplane_polygon(a,b,inside):
- # A color boundary is a line through two vertices of the finished silhouette.
- x1,y1=a;x2,y2=b
- side=(x2-x1)*(inside[1]-y1)-(y2-y1)*(inside[0]-x1)
- sign=1 if side>=0 else -1
- def distance(p):return sign*((x2-x1)*(p[1]-y1)-(y2-y1)*(p[0]-x1))
- box=[(-20,-20),(120,-20),(120,120),(-20,120)];out=[]
- for p,q in zip(box,box[1:]+box[:1]):
-  dp,dq=distance(p),distance(q)
-  if dp>=0:out.append(p)
-  if (dp<0 and dq>0) or (dp>0 and dq<0):
-   t=dp/(dp-dq);out.append((round(p[0]+(q[0]-p[0])*t,1),round(p[1]+(q[1]-p[1])*t,1)))
- return out
 
-def chinese_letter_svg(ch,idx):
- rings=chinese_silhouette(ch)
- silhouette=' '.join(polygon_path(ring) for ring in rings)
- vertices=[p for ring in rings for p in ring]
- clip=f'clip-zh-{idx+1}'
- facets=[]
- for j,(target_a,target_b,inside,color) in enumerate(ZH_CUTS[ch]):
-  a=min(vertices,key=lambda p:hypot(p[0]-target_a[0],p[1]-target_a[1]))
-  b=min(vertices,key=lambda p:hypot(p[0]-target_b[0],p[1]-target_b[1]))
-  cut=halfplane_polygon(a,b,inside)
-  facets.append(f'<path id="zh-facet-{idx+1}-{j+1}" data-cut-vertices="{a[0]},{a[1]} {b[0]},{b[1]}" d="{polygon_path(cut)}" fill="{color}" clip-path="url(#{clip})"/>')
- overlays=''.join(f'<path id="zh-overlay-{idx+1}-{j+1}" d="{polygon_path(points)}" fill="{color}"/>'
-                  for j,(points,color) in enumerate(ZH_OVERLAYS.get(ch,[])))
- return (f'<g id="zh-letter-{idx+1}" data-letter="{ch}">'
-         f'<defs><clipPath id="{clip}" clipPathUnits="userSpaceOnUse"><path d="{silhouette}" clip-rule="evenodd"/></clipPath></defs>'
-         f'<g filter="url(#unified-outline)"><path id="zh-silhouette-{idx+1}" d="{silhouette}" fill="#4d63ad" fill-rule="evenodd"/>{"".join(facets)}{overlays}</g></g>')
+def layers(ch, index):
+    if ch in KANA:
+        for ink, *rings in KANA[ch]:
+            if ch == "ス" and index == 3:
+                ink = D if ink == L else P
+            yield ink, rings
+        return
+    drawing = CHINESE[ch] if ch in CHINESE else LATIN[ch]
+    for line in drawing.strip().splitlines():
+        ink, coords = line.split(maxsplit=1)
+        color = {'P': P, 'L': L, 'D': D}[ink]
+        if ch == '星' and index == 3:
+            color = {P: D, L: P, D: L}[color]
+        if ch == 'S' and index in (6, 14):
+            color = {P: L, L: P, D: P}[color]
+        if ch == 'T' and index == 15:
+            color = D if ink == 'L' else P
+        if ch in LATIN and 7 <= index < 14:
+            color = D
+        yield color, [[tuple(map(int, p.split(','))) for p in ring.split()]
+                      for ring in coords.split('/')]
 
-def build_chinese_title():
- rows=['来自星星','的弦乐'];title=''.join(rows);rendered=[];idx=0
- widths=[[1.01,.96,1.06,1.03],[1.08,1.07,1.03]]
- heights=[[1.04,1.00,1.08,1.02],[1.06,1.07,1.03]]
- angles=[[-2.2,1.5,-1.6,1.7],[1.2,-1.8,1.3]]
- y_offsets=[[-2,5,-6,3],[0,-5,3]]
- for rowno,row in enumerate(rows):
-  step=[156,185][rowno];scale=[1.48,1.56][rowno]
-  start=(800-((len(row)-1)*step+scale*110))/2
-  for col,ch in enumerate(row):
-   x=start+col*step;y=[18,218][rowno]+y_offsets[rowno][col]
-   sx=scale*widths[rowno][col]*.97;sy=scale*heights[rowno][col]
-   rendered.append(f'<g transform="translate({x:.1f} {y:.1f}) rotate({angles[rowno][col]}) scale({sx:.3f} {sy:.3f})">{chinese_letter_svg(ch,idx)}</g>')
-   idx+=1
- svg=f'''<svg xmlns="http://www.w3.org/2000/svg" width="800" height="400" viewBox="0 0 800 400" role="img" aria-label="{title}">
-<title>{title}</title><desc>Two-line, hand-drawn Chinese title: 来自星星 above 的弦乐. Editable angular polygon silhouettes.</desc>
-<defs><filter id="unified-outline" x="-25%" y="-25%" width="165%" height="170%" color-interpolation-filters="sRGB"><feMorphology in="SourceAlpha" operator="dilate" radius="3.2" result="shape"/><feGaussianBlur in="shape" stdDeviation="2.3" result="blur"/><feOffset in="blur" dx="5" dy="7" result="offset"/><feFlood flood-color="#1b245e" flood-opacity=".43" result="shadow-color"/><feComposite in="shadow-color" in2="offset" operator="in" result="shadow"/><feFlood flood-color="#fff" result="white"/><feComposite in="white" in2="shape" operator="in" result="outline"/><feMerge><feMergeNode in="shadow"/><feMergeNode in="outline"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
-<g id="hand-drawn-title">{''.join(rendered)}</g></svg>'''
- path=OUT/'star-strings-zh.svg';path.write_text(svg)
- print(path.name,len(title),'directly drawn Chinese silhouettes',sum(len(ZH_CONTOURS[c]) for c in title),'contours')
 
-def english_letter_svg(ch,shape,idx):
- """One compound silhouette, then a clipped facet at a projecting stroke."""
- outline=polygon_path(shape['outer'])+''.join(' '+polygon_path(h) for h in shape.get('holes',[]))
- primary='#4d68b8' if idx<7 else '#6c5eb7' if idx<14 else '#485da9'
- clip=f'clip-letter-{idx+1}'
- facet=''
- for j,points in enumerate(shape.get('facets',[]) + ([shape['facet']] if 'facet' in shape else [])):
-  hue='#9184d2' if j%2==0 else '#6e78c6'
-  facet+=f'<path id="facet-{idx+1}-{j+1}" d="{polygon_path(points)}" fill="{hue}" clip-path="url(#{clip})"/>'
- return (f'<g id="letter-{idx+1}" data-letter="{ch}">'
-         f'<defs><clipPath id="{clip}" clipPathUnits="userSpaceOnUse"><path d="{outline}" clip-rule="evenodd"/></clipPath></defs>'
-         f'<g filter="url(#unified-outline)"><path id="silhouette-{idx+1}" d="{outline}" fill="{primary}" fill-rule="evenodd"/>{facet}</g></g>')
+def path_data(rings, box):
+    x, y, width, height, shear = box
 
-def light_english(lines,center,baselines,font_size,colors,outline_width=0,prefix='english',width_factor=1.18,height_factor=.73):
- """Convert a light, broad Avenir Next title to editable vector paths."""
- font=TTFont('/System/Library/Fonts/Avenir Next.ttc',fontNumber=10)
- glyphset=font.getGlyphSet(); cmap=font.getBestCmap(); units=font['head'].unitsPerEm
- sx=font_size/units*width_factor; sy=font_size/units*height_factor
- result=[]
- for row,line in enumerate(lines):
-  advances=[font['hmtx'][cmap[ord(ch)]][0]*sx if ch!=' ' else font_size*.36 for ch in line]
-  spacing=font_size*.075
-  x=center-(sum(advances)+spacing*(len(line)-1))/2
-  for i,(ch,adv) in enumerate(zip(line,advances)):
-   if ch!=' ':
-    pen=SVGPathPen(glyphset)
-    glyphset[cmap[ord(ch)]].draw(TransformPen(pen,(sx,0,0,-sy,x,baselines[row])))
-    stroke=f' stroke="#fff" stroke-width="{outline_width}" stroke-linejoin="round" paint-order="stroke fill"' if outline_width else ''
-    result.append(f'<path id="{prefix}-{row+1}-{i+1}" data-letter="{ch}" d="{pen.getCommands()}" fill="{colors[row]}"{stroke}/>')
-   x+=adv+spacing
- return ''.join(result)
+    def point(u, v):
+        return f'{x+(width*u+shear*v)/100:.2f},{y+height*v/100:.2f}'
+
+    return ' '.join('M'+' '.join(point(*p) for p in ring)+'Z' for ring in rings)
+
+
+# A wide monoline caption, independent of installed fonts.
+CAPTION = {
+    'S': 'M10 1H1V5H10V9H0', 'T': 'M0 1H10M5 1V9',
+    'R': 'M1 9V1H9L10 3 9 5H1M6 5L10 9', 'I': 'M2 1V9',
+    'N': 'M1 9V1L10 9V1', 'G': 'M10 1H2L0 3V7L2 9H10V5H6',
+    'F': 'M1 9V1H10M1 5H8', 'O': 'M2 1H8L10 3V7L8 9H2L0 7V3Z',
+    'M': 'M0 9V1L5 7 10 1V9', 'H': 'M1 1V9M10 1V9M1 5H10',
+    'E': 'M10 1H1V9H10M1 5H8', 'A': 'M0 9L5 1 10 9M2 6H8',
+}
+
+
+def caption(x, y, scale):
+    paths = []
+    for row, word in enumerate(('STRINGS', 'FROM THE', 'STARS')):
+        advances = [4 if c == 'I' else 6 if c == ' ' else 13 for c in word]
+        left = (97-sum(advances))/2
+        for c, advance in zip(word, advances):
+            if c != ' ':
+                paths.append(f'<path transform="translate({left} {row*14})" d="{CAPTION[c]}"/>')
+            left += advance
+    return (f'<g id="caption" transform="translate({x} {y}) scale({scale})" '
+            'fill="none" stroke-linejoin="round" stroke-linecap="square">'
+            f'<g stroke="white" stroke-width="5">{"".join(paths)}</g>'
+            f'<g stroke="#191224" stroke-width="1.5">{"".join(paths)}</g></g>')
+
+
+SHADOW = """<defs>
+<filter id="shadow" x="-10%" y="-10%" width="120%" height="125%" color-interpolation-filters="sRGB">
+  <feGaussianBlur in="SourceAlpha" stdDeviation="3.5"/>
+  <feOffset dx="5" dy="7"/>
+  <feComponentTransfer><feFuncA type="linear" slope=".5"/></feComponentTransfer>
+  <feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge>
+</filter>
+</defs>"""
+
 
 def build(key):
- if key=='zh':return build_chinese_title()
- rows,title,glyphs,cell,width=TITLES[key]
- rendered=[];idx=0
- for rowno,row in enumerate(rows):
-  chars=list(row)
-  rowcell=([130,103,160][rowno] if key=='en' else cell)
-  step=rowcell*(.81 if key=='ja' else .84)
-  space=rowcell*.18 if key=='en' else 0
-  if key=='en':
-   gap=3.5
-   def latin_span(ch,i):
-    xs=[px for px,_ in glyphs[ch]['outer']]
-    return (max(xs)-min(xs))*rowcell/100*english_width_rhythm(ch,i,rowno)
-   letter_count=sum(c!=' ' for c in chars)
-   total=sum(latin_span(c,idx+i) for i,c in enumerate(c for c in chars if c!=' '))+gap*(letter_count-1)+space*chars.count(' ')
-  else:
-   total=sum(step for _ in chars)
-  x=(1200-total)/2-(55 if key=='ja' else 0)
-  for position,c in enumerate(chars):
-   if c==' ':x+=space;continue
-   width_rhythm=([.96,1.04,.99,1.02,.96,1.03][idx%6] if key=='ja' else [1.02,.95,1.03,.98,.91,1.06,1.02][idx] if key=='zh' else english_width_rhythm(c,idx,rowno))
-   height_rhythm=([1.13,1.08,1.17,1.1,1.14,1.09][idx%6] if key=='ja' else [1.12,1.04,1.09,1.13,1.03,1.12,1.08][idx] if key=='zh' else english_height_rhythm(c,idx,rowno))
-   scale=rowcell/100
-   jitter=([-9,7,-4,9,-6,3][idx%6] if key=='ja' else [0,8,-3,4,5,-3,2][idx] if key=='zh' else EN_JITTER[rowno][position])
-   angle=([-4,3,-2,4,-3,2][idx%6] if key=='ja' else [-3,2,-2,1,2,-3,2][idx] if key=='zh' else EN_ANGLE[rowno][position])
-   y=([38,248] if key=='ja' else [25,215] if key=='zh' else [0,180,325])[rowno]+jitter
-   inner=english_letter_svg(c,glyphs[c],idx) if key=='en' else letter_svg(c,glyphs[c],idx,0,0,1,0,width,key)
-   origin=x
-   if key=='en':
-    xs=[px for px,_ in glyphs[c]['outer']]
-    origin=x-min(xs)*scale*width_rhythm
-   rendered.append((c,f'<g transform="translate({origin:.1f} {y:.1f}) rotate({angle}) scale({scale*width_rhythm:.3f} {scale*height_rhythm:.3f})">{inner}</g>'))
-   x+=latin_span(c,idx)+gap if key=='en' else step
-   idx+=1
- if key=='ja':
-  # Keep the katakana coordinates, but paint グ last so it is in front.
-  artwork=''.join(s for ch,s in rendered if ch!='グ')+''.join(s for ch,s in rendered if ch=='グ')
-  artwork+=f'<g id="english-side-title">{light_english(["STRINGS","FROM THE","STARS"],985,[70,96,122],23,["#171717"]*3,outline_width=1.4,prefix="side",width_factor=1.0,height_factor=.94)}</g>'
-  height=465;svg_width=1120;viewbox='70 0 1120 465'
- else:
-  artwork=''.join(s for _,s in rendered)
-  height=600 if key=='en' else 450
-  svg_width=820 if key=='en' else 800
-  viewbox=f'{190 if key=="en" else 200} 0 {svg_width} {height}'
- desc=('Each English glyph is one editable silhouette with optional counters. Accent polygons are clipped within the silhouette.' if key=='en' else 'Hand-drawn editable vector stroke paths, with a unified white border and cast shadow.')
- svg=f'''<svg xmlns="http://www.w3.org/2000/svg" width="{svg_width}" height="{height}" viewBox="{viewbox}" role="img" aria-label="{escape(title)}">
-<title>{escape(title)}</title>
-<desc>{desc}</desc>
-<defs><filter id="unified-outline" x="-25%" y="-25%" width="165%" height="170%" color-interpolation-filters="sRGB"><feMorphology in="SourceAlpha" operator="dilate" radius="3.2" result="shape"/><feGaussianBlur in="shape" stdDeviation="2.3" result="blur"/><feOffset in="blur" dx="5" dy="7" result="offset"/><feFlood flood-color="#1b245e" flood-opacity=".43" result="shadow-color"/><feComposite in="shadow-color" in2="offset" operator="in" result="shadow"/><feFlood flood-color="#fff" result="white"/><feComposite in="white" in2="shape" operator="in" result="outline"/><feMerge><feMergeNode in="shadow"/><feMergeNode in="outline"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
-<g id="hand-drawn-title">{artwork}</g>
-</svg>'''
- path=OUT/f'star-strings-{key}.svg';path.write_text(svg)
- path_count=sum(1+len(glyphs[c].get('holes',[])) for row in rows for c in row if c!=' ') if key=='en' else sum(len(glyphs[c]) for row in rows for c in row if c!=' ')
- print(path.name,len(rendered),'letters',path_count,'silhouette contours' if key=='en' else 'hand paths')
-for key in ('ja','zh','en'):build(key)
+    title, width, height, boxes = LAYOUT[key]
+    elements = [
+        f'<svg xmlns="http://www.w3.org/2000/svg" width="{width}" height="{height}" '
+        f'viewBox="0 0 {width} {height}" role="img" aria-label="{title}">',
+        f'<title>{title}</title>', SHADOW,
+        '<g id="title" filter="url(#shadow)" fill-rule="evenodd" stroke-linejoin="round">'
+    ]
+    for i, (ch, box) in enumerate(zip(title.replace(' ', ''), boxes, strict=True)):
+        paths = [(ink, path_data(rings, box)) for ink, rings in layers(ch, i)]
+        border = 4 if key == 'en' and 7 <= i < 14 else 9
+        elements.append(f'<g id="{key}-{i+1}" data-letter="{ch}">')
+        elements.append(f'<g fill="white" stroke="white" stroke-width="{border}">')
+        elements.extend(f'<path d="{d}"/>' for _, d in paths)
+        elements.append('</g>')
+        elements.extend(f'<path fill="{ink}" d="{d}"/>' for ink, d in paths)
+        elements.append('</g>')
+    elements.append('</g>')
+    if key == 'zh':
+        elements.append(caption(635, 112, 1.11))
+    if key == 'ja':
+        elements.append(caption(615, 24, 1.13))
+    elements.append('</svg>')
+    return ('\n'.join(elements)+'\n').encode('utf-8')
+
+
+if __name__ == '__main__':
+    with ZipFile(OUT/'star-strings-logos-svg.zip', 'w') as archive:
+        for language in LAYOUT:
+            name = f'star-strings-{language}.svg'
+            data = build(language)
+            (OUT/name).write_bytes(data)
+            archive.writestr(ZipInfo(name), data, compress_type=ZIP_DEFLATED)
