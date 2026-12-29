@@ -2,6 +2,10 @@
 from pathlib import Path
 from zipfile import ZipFile, ZipInfo, ZIP_DEFLATED
 
+from catalog import gallery, offline, read_regions, region_index
+from localizations import CORE, EDITIONS, svg_path
+from world_lettering import render
+
 OUT = Path(__file__).resolve().parent
 P, L, D = '#6944BD', '#A080E7', '#352052'
 
@@ -389,6 +393,8 @@ SHADOW = """<defs>
 
 
 def build(key):
+    if key not in CORE:
+        return render(key, GLYPHS, {'P': P, 'L': L, 'D': D}, caption, SHADOW)
     title, width, height, boxes = LAYOUT[key]
     label = title
     elements = [
@@ -422,10 +428,18 @@ def build(key):
     return ('\n'.join(elements)+'\n').encode('utf-8')
 
 
-if __name__ == '__main__':
+def main():
+    files = {svg_path(key): build(key) for key in EDITIONS}
+    regions = read_regions()
+    (OUT / 'languages').mkdir(exist_ok=True)
+    (OUT / 'GALLERY.md').write_bytes(gallery())
+    (OUT / 'REGIONS.md').write_bytes(region_index(regions))
     with ZipFile(OUT/'star-strings-logos-svg.zip', 'w') as archive:
-        for language in LAYOUT:
-            name = f'star-strings-{language}.svg'
-            data = build(language)
-            (OUT/name).write_bytes(data)
-            archive.writestr(ZipInfo(name), data, compress_type=ZIP_DEFLATED)
+        for path, data in files.items():
+            (OUT/path).write_bytes(data)
+            archive.writestr(ZipInfo(path.name), data, compress_type=ZIP_DEFLATED)
+        archive.writestr(ZipInfo('index.html'), offline(regions), compress_type=ZIP_DEFLATED)
+
+
+if __name__ == '__main__':
+    main()

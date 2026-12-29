@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<link rel="icon" href="star-strings-en.svg" type="image/svg+xml">
+<title>来自星星的弦乐 · Strings from the Stars</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#271b3b;--muted:#716880;--accent:#6742b9;--line:#e6e1ee;--paper:#faf9fc;--art:#f1eef9}
+body{margin:0 auto;background:var(--paper);color:var(--ink);font:15px/1.55 system-ui,sans-serif;max-width:1620px;padding:0 clamp(16px,4.8vw,80px)}
+body.dark-art{--art:#18132b}
+button,a,input,select{font:inherit;color:inherit}
+a{color:var(--accent);text-decoration:none}
+button,select{cursor:pointer}
+button,select,input,.save{border:1px solid var(--line);background:white;border-radius:10px;min-height:44px;padding:9px 14px}
+button:hover,.save:hover{border-color:#987cd9;color:var(--accent)}
+:focus-visible{outline:3px solid #986ee8;outline-offset:3px}
+header{display:flex;align-items:center;justify-content:space-between;gap:20px;padding:38px 0 24px}
+h1,h2,p{margin:0}
+h1{font-size:clamp(24px,3vw,42px);letter-spacing:.04em;line-height:1.35}
+header p{font-size:12px;letter-spacing:.16em;font-weight:700;text-transform:uppercase;color:var(--accent);margin-top:6px}
+header img{width:clamp(124px,16vw,230px)}
+nav{display:flex;gap:12px;align-items:center;flex-wrap:wrap;background:var(--paper);padding:12px 0}
+input{min-width:0;flex:auto}select{max-width:100%}
+#tone{display:flex;align-items:center;gap:9px}
+#tone:before{content:"";width:15px;height:15px;border-radius:50%;background:linear-gradient(90deg,#201935 50%,#ece8f9 50%);border:1px solid #b4a7ce}
+.status{display:flex;justify-content:space-between;align-items:center;margin:8px 0 14px;gap:12px;font-size:14px;color:var(--muted)}
+#reset{background:transparent;color:var(--accent);border:none;min-height:auto;padding:0;white-space:nowrap}
+main{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,335px),1fr));gap:20px}
+article{border:1px solid var(--line);background:white;border-radius:14px;overflow:hidden;min-width:0}
+.art{background:var(--art);width:100%;display:grid;place-items:center;aspect-ratio:1.85;border:0;border-radius:0;padding:19px;cursor:zoom-in}
+.art img,.hero img{display:block;width:100%;height:100%;min-height:0;object-fit:contain}
+.art:hover img{transform:scale(1.025)}
+.art:focus-visible{outline-offset:-4px}
+.meta{padding:14px 18px 16px;display:grid;grid-template-columns:1fr auto;align-items:center;gap:10px}
+h2{font-size:16px;line-height:1.5}
+.meta p,.notes{font-size:14px;color:var(--muted);overflow-wrap:anywhere}
+.meta a{font-size:13px;font-weight:700;min-height:42px;display:flex;align-items:center;padding:5px}
+footer{border-top:1px solid var(--line);color:var(--muted);font-size:13px;padding:20px 0 42px;margin-top:35px}
+dialog{border:1px solid var(--line);padding:0;border-radius:18px;width:min(1020px,95vw);max-height:94vh;background:white;color:var(--ink)}
+dialog::backdrop{background:#0f0a24b8}
+.hero{display:grid;place-items:center;background:var(--art);height:min(55vh,540px);padding:clamp(18px,4vw,50px)}
+.details{padding:18px 24px}
+.details h2{font-size:19px;margin-bottom:5px}
+.details p{font-size:18px}
+.notes{max-height:5.3em;overflow:auto;margin-top:8px}
+.actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:18px}
+.save{margin-left:auto;background:var(--accent);color:white;font-weight:600}
+.save:hover{color:white;background:#513295}
+#empty{padding:48px 0;text-align:center}
+@media(max-width:650px){header img{display:none}header{padding-top:26px}nav{gap:8px}input{flex-basis:100%}nav select{flex:1;min-width:0}header p{font-size:11px}.hero{height:min(42vh,60vw)}.details{padding:14px}.actions>*{font-size:13px;padding:10px}.save{margin-left:0}}
+</style>
+</head>
+<body>
+<header>
+  <div><h1>来自星星的弦乐</h1><p lang="en">Strings from the Stars</p></div>
+  <img src="star-strings-en.svg" alt="">
+</header>
+<nav aria-label="查找字标">
+  <input id="search" type="search" aria-label="搜索" placeholder="搜索国家、地区、语言或片名" autocomplete="off">
+  <select id="region" aria-label="选择国家或地区"><option value="">全部国家和地区</option></select>
+  <button id="tone" aria-pressed="false">深色背景</button>
+</nav>
+<div class="status"><p id="count" aria-live="polite"></p><button id="reset">重置筛选</button></div>
+<main></main>
+<p id="empty" hidden>没有匹配的字标。请换一个地区或语言名称。</p>
+<noscript>请启用 JavaScript，或直接打开同目录中的 SVG 文件。</noscript>
+<footer>同人动画项目 · 多语言字标。部分地区共用字标，译名供本项目选用，发行前建议由当地母语者复核。</footer>
+<dialog aria-labelledby="name">
+  <div class="hero"><img alt="" id="preview"></div>
+  <section class="details">
+    <h2 id="name"></h2>
+    <p><bdi id="title"></bdi></p>
+    <div class="notes" id="places"></div>
+    <div class="actions">
+      <button id="prev" aria-label="上一款">←</button>
+      <button id="next" aria-label="下一款">→</button>
+      <button id="contrast">切换背景</button>
+      <a class="save" id="save" download>下载 SVG</a>
+      <button id="close">关闭</button>
+    </div>
+  </section>
+</dialog>
+<template id="card">
+  <article>
+    <button class="art" type="button"><img loading="lazy" alt=""></button>
+    <div class="meta">
+      <div><h2></h2><p><bdi></bdi></p></div>
+      <a download>SVG ↓</a>
+    </div>
+  </article>
+</template>
+<script>
+'use strict';
+const [editions, regions] = /* CATALOG */;
+const $ = s => document.querySelector(s);
+const list = $('main'), query = $('#search'), region = $('#region'), modal = $('dialog');
+const clean = s => s.normalize('NFD').replace(/\p{M}/gu,'').toLowerCase().trim();
+const country = new Map(regions.map(r=>[r[1],r]));
+// Include endonyms such as Россия and 대한민국 when supported by the browser.
+function display(inLanguage, type, id) {
+  try { return new Intl.DisplayNames([inLanguage], {type}).of(id); }
+  catch { return ''; }
+}
+const directory = editions.map(([id,name,zh,title,file]) => {
+  const places = regions.filter(r=>r[4].includes(id));
+  const match = clean([name,zh,title,display('en','language',id),
+    ...places.flatMap(r=>[r[2],r[3],display(id,'region',r[1])])].join(' '));
+  return {id,name,zh,title,file,places,match};
+});
+let current, shown = [];
+for (const group of new Set(regions.map(r=>r[0]))) {
+  const box=document.createElement('optgroup');
+  box.label=group;
+  for (const [area,code,zh] of regions) if (group===area) box.append(new Option(zh,code));
+  region.append(box);
+}
+function render() {
+  const q=clean(query.value);
+  const raw=query.value.trim();
+  const byCountry=country.get(raw)?.[4];
+  const byLanguage=directory.find(item=>item.id.toLowerCase()===q);
+  const allowed=country.get(region.value)?.[4] || byCountry;
+  const code=country.get(raw.toUpperCase())?.[4];
+  function matches(item) {
+    if (!q) return true;
+    if (byCountry) return byCountry.includes(item.id);
+    if (byLanguage) return item===byLanguage;
+    if (code) return code.includes(item.id);
+    return item.match.includes(q);
+  }
+  shown=directory.filter(item => (!allowed || allowed.includes(item.id)) && matches(item));
+  if(allowed) shown.sort((a,b)=>allowed.indexOf(a.id)-allowed.indexOf(b.id));
+  list.replaceChildren();
+  for (const item of shown) {
+    const card=$('#card').content.cloneNode(true);
+    const img=card.querySelector('img');
+    img.src=item.file;
+    img.alt=item.title;
+    const button=card.querySelector('button');
+    button.setAttribute('aria-label','放大预览 · '+item.zh);
+    button.onclick=()=>{ select(item); modal.showModal(); };
+    card.querySelector('h2').textContent=item.zh;
+    const text=card.querySelector('bdi');
+    text.textContent=item.title;
+    text.lang=item.id;
+    const save=card.querySelector('a');
+    save.href=item.file;
+    save.setAttribute('aria-label','下载 '+item.zh+' SVG');
+    list.append(card);
+  }
+  $('#empty').hidden=shown.length>0;
+  $('#count').textContent=shown.length+' / '+editions.length+' 款字标 · '+regions.length+' 个国家和地区';
+}
+function select(item) {
+  current=item;
+  $('#name').textContent=[...new Set([item.zh,item.name,item.id])].join(' · ');
+  $('#title').textContent=item.title;
+  $('#title').lang=item.id;
+  $('#places').textContent=item.places.map(r=>r[2]).join(' · ');
+  $('#places').scrollTop=0;
+  $('#save').href=item.file;
+  $('#preview').src=item.file;
+  $('#preview').alt=item.title;
+  $('#prev').disabled=$('#next').disabled=shown.length<2;
+}
+function step(n) {select(shown[(shown.indexOf(current)+n+shown.length)%shown.length]);}
+function tone(){
+  const dark=document.body.classList.toggle('dark-art');
+  $('#tone').setAttribute('aria-pressed',String(dark));
+  $('#tone').textContent=dark?'浅色背景':'深色背景';
+}
+$('#prev').onclick=()=>step(-1);
+$('#next').onclick=()=>step(1);
+$('#close').onclick=()=>modal.close();
+$('#tone').onclick=$('#contrast').onclick=tone;
+$('#reset').onclick=()=>{region.value='';query.value='';render();};
+modal.onkeydown=e=>{ if(e.key==='ArrowRight')step(1);if(e.key==='ArrowLeft')step(-1); };
+modal.onclick=e=>{if(e.target===modal)modal.close()};
+query.oninput=region.onchange=render;
+render();
+</script>
+</body>
+</html>

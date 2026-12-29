@@ -1,0 +1,201 @@
+region	code	中文	English	logos
+东亚与东南亚	CN	中国大陆	Mainland China	zh zh-Hant ug mn
+东亚与东南亚	HK	香港	Hong Kong	zh-Hant en zh
+东亚与东南亚	MO	澳门	Macao	zh-Hant pt zh
+东亚与东南亚	TW	台湾	Taiwan	zh-Hant
+东亚与东南亚	JP	日本	Japan	ja
+东亚与东南亚	KR	韩国	South Korea	ko
+东亚与东南亚	KP	朝鲜	North Korea	ko
+东亚与东南亚	MN	蒙古	Mongolia	mn
+东亚与东南亚	SG	新加坡	Singapore	en zh ms ta
+东亚与东南亚	MY	马来西亚	Malaysia	ms zh en ta
+东亚与东南亚	ID	印度尼西亚	Indonesia	id jv su
+东亚与东南亚	PH	菲律宾	Philippines	fil en ceb
+东亚与东南亚	TH	泰国	Thailand	th
+东亚与东南亚	VN	越南	Vietnam	vi
+东亚与东南亚	LA	老挝	Laos	lo
+东亚与东南亚	KH	柬埔寨	Cambodia	km
+东亚与东南亚	MM	缅甸	Myanmar	my
+东亚与东南亚	BN	文莱	Brunei	ms en
+东亚与东南亚	TL	东帝汶	Timor-Leste	pt id
+南亚与中亚	IN	印度	India	hi en bn ta te mr gu kn ml pa ur or as sd
+南亚与中亚	PK	巴基斯坦	Pakistan	ur en pa sd ps
+南亚与中亚	BD	孟加拉国	Bangladesh	bn
+南亚与中亚	NP	尼泊尔	Nepal	ne
+南亚与中亚	LK	斯里兰卡	Sri Lanka	si ta en
+南亚与中亚	MV	马尔代夫	Maldives	en
+南亚与中亚	BT	不丹	Bhutan	en
+南亚与中亚	AF	阿富汗	Afghanistan	fa ps
+南亚与中亚	KZ	哈萨克斯坦	Kazakhstan	kk ru
+南亚与中亚	KG	吉尔吉斯坦	Kyrgyzstan	ky ru
+南亚与中亚	TJ	塔吉克斯坦	Tajikistan	tg ru
+南亚与中亚	TM	土库曼斯坦	Turkmenistan	tk ru
+南亚与中亚	UZ	乌兹别克斯坦	Uzbekistan	uz ru
+西亚与高加索	AE	阿联酋	United Arab Emirates	ar en
+西亚与高加索	SA	沙特阿拉伯	Saudi Arabia	ar
+西亚与高加索	QA	卡塔尔	Qatar	ar en
+西亚与高加索	BH	巴林	Bahrain	ar en
+西亚与高加索	KW	科威特	Kuwait	ar en
+西亚与高加索	OM	阿曼	Oman	ar en
+西亚与高加索	YE	也门	Yemen	ar
+西亚与高加索	JO	约旦	Jordan	ar
+西亚与高加索	LB	黎巴嫩	Lebanon	ar fr en
+西亚与高加索	SY	叙利亚	Syria	ar ku
+西亚与高加索	IQ	伊拉克	Iraq	ar
+西亚与高加索	IR	伊朗	Iran	fa
+西亚与高加索	IL	以色列	Israel	he ar
+西亚与高加索	PS	巴勒斯坦	Palestine	ar
+西亚与高加索	TR	土耳其	Türkiye	tr ku
+西亚与高加索	CY	塞浦路斯	Cyprus	el tr
+西亚与高加索	AM	亚美尼亚	Armenia	hy
+西亚与高加索	AZ	阿塞拜疆	Azerbaijan	az
+西亚与高加索	GE	格鲁吉亚	Georgia	ka
+欧洲	DE	德国	Germany	de
+欧洲	FR	法国	France	fr
+欧洲	GB	英国	United Kingdom	en cy gd ga
+欧洲	ES	西班牙	Spain	es ca eu
+欧洲	IT	意大利	Italy	it
+欧洲	PT	葡萄牙	Portugal	pt
+欧洲	NL	荷兰	Netherlands	nl
+欧洲	BE	比利时	Belgium	nl fr de
+欧洲	CH	瑞士	Switzerland	de fr it
+欧洲	AT	奥地利	Austria	de
+欧洲	IE	爱尔兰	Ireland	en ga
+欧洲	LU	卢森堡	Luxembourg	fr de
+欧洲	LI	列支敦士登	Liechtenstein	de
+欧洲	MC	摩纳哥	Monaco	fr
+欧洲	SM	圣马力诺	San Marino	it
+欧洲	VA	梵蒂冈	Vatican City	it la
+欧洲	MT	马耳他	Malta	mt en
+欧洲	AD	安道尔	Andorra	ca es fr
+欧洲	DK	丹麦	Denmark	da
+欧洲	NO	挪威	Norway	nb
+欧洲	SE	瑞典	Sweden	sv
+欧洲	FI	芬兰	Finland	fi sv
+欧洲	IS	冰岛	Iceland	is
+欧洲	EE	爱沙尼亚	Estonia	et
+欧洲	LV	拉脱维亚	Latvia	lv
+欧洲	LT	立陶宛	Lithuania	lt
+欧洲	PL	波兰	Poland	pl
+欧洲	CZ	捷克	Czechia	cs
+欧洲	SK	斯洛伐克	Slovakia	sk
+欧洲	HU	匈牙利	Hungary	hu
+欧洲	RO	罗马尼亚	Romania	ro
+欧洲	MD	摩尔多瓦	Moldova	ro ru
+欧洲	BG	保加利亚	Bulgaria	bg
+欧洲	GR	希腊	Greece	el
+欧洲	SI	斯洛文尼亚	Slovenia	sl
+欧洲	HR	克罗地亚	Croatia	hr
+欧洲	BA	波斯尼亚和黑塞哥维那	Bosnia and Herzegovina	hr sr sr-Latn
+欧洲	RS	塞尔维亚	Serbia	sr sr-Latn
+欧洲	ME	黑山	Montenegro	sr-Latn sr hr
+欧洲	XK	科索沃	Kosovo	sq sr
+欧洲	MK	北马其顿	North Macedonia	mk sq
+欧洲	AL	阿尔巴尼亚	Albania	sq
+欧洲	UA	乌克兰	Ukraine	uk
+欧洲	BY	白俄罗斯	Belarus	be ru
+欧洲	RU	俄罗斯	Russia	ru
+北美、中美与加勒比	US	美国	United States	en es haw
+北美、中美与加勒比	CA	加拿大	Canada	en fr
+北美、中美与加勒比	MX	墨西哥	Mexico	es
+北美、中美与加勒比	BZ	伯利兹	Belize	en es
+北美、中美与加勒比	CR	哥斯达黎加	Costa Rica	es
+北美、中美与加勒比	SV	萨尔瓦多	El Salvador	es
+北美、中美与加勒比	GT	危地马拉	Guatemala	es
+北美、中美与加勒比	HN	洪都拉斯	Honduras	es
+北美、中美与加勒比	NI	尼加拉瓜	Nicaragua	es
+北美、中美与加勒比	PA	巴拿马	Panama	es
+北美、中美与加勒比	CU	古巴	Cuba	es
+北美、中美与加勒比	DO	多米尼加共和国	Dominican Republic	es
+北美、中美与加勒比	PR	波多黎各	Puerto Rico	es en
+北美、中美与加勒比	HT	海地	Haiti	ht fr
+北美、中美与加勒比	JM	牙买加	Jamaica	en
+北美、中美与加勒比	BS	巴哈马	Bahamas	en
+北美、中美与加勒比	TT	特立尼达和多巴哥	Trinidad and Tobago	en
+北美、中美与加勒比	AG	安提瓜和巴布达	Antigua and Barbuda	en
+北美、中美与加勒比	BB	巴巴多斯	Barbados	en
+北美、中美与加勒比	DM	多米尼克	Dominica	en
+北美、中美与加勒比	GD	格林纳达	Grenada	en
+北美、中美与加勒比	KN	圣基茨和尼维斯	Saint Kitts and Nevis	en
+北美、中美与加勒比	LC	圣卢西亚	Saint Lucia	en
+北美、中美与加勒比	VC	圣文森特和格林纳丁斯	Saint Vincent and the Grenadines	en
+南美	BR	巴西	Brazil	pt
+南美	AR	阿根廷	Argentina	es
+南美	CO	哥伦比亚	Colombia	es
+南美	CL	智利	Chile	es
+南美	PE	秘鲁	Peru	es
+南美	VE	委内瑞拉	Venezuela	es
+南美	EC	厄瓜多尔	Ecuador	es
+南美	BO	玻利维亚	Bolivia	es
+南美	PY	巴拉圭	Paraguay	es
+南美	UY	乌拉圭	Uruguay	es
+南美	GY	圭亚那	Guyana	en
+南美	SR	苏里南	Suriname	nl
+非洲	DZ	阿尔及利亚	Algeria	ar fr
+非洲	EG	埃及	Egypt	ar
+非洲	LY	利比亚	Libya	ar
+非洲	MA	摩洛哥	Morocco	ar fr
+非洲	TN	突尼斯	Tunisia	ar fr
+非洲	SD	苏丹	Sudan	ar en
+非洲	SS	南苏丹	South Sudan	en
+非洲	MR	毛里塔尼亚	Mauritania	ar fr
+非洲	SN	塞内加尔	Senegal	fr
+非洲	GM	冈比亚	Gambia	en
+非洲	GN	几内亚	Guinea	fr
+非洲	GW	几内亚比绍	Guinea-Bissau	pt
+非洲	CV	佛得角	Cabo Verde	pt
+非洲	ML	马里	Mali	fr
+非洲	BF	布基纳法索	Burkina Faso	fr
+非洲	NE	尼日尔	Niger	ha fr
+非洲	NG	尼日利亚	Nigeria	en ha yo ig
+非洲	BJ	贝宁	Benin	fr
+非洲	TG	多哥	Togo	fr
+非洲	GH	加纳	Ghana	en
+非洲	CI	科特迪瓦	Côte d’Ivoire	fr
+非洲	LR	利比里亚	Liberia	en
+非洲	SL	塞拉利昂	Sierra Leone	en
+非洲	CM	喀麦隆	Cameroon	fr en
+非洲	GA	加蓬	Gabon	fr
+非洲	GQ	赤道几内亚	Equatorial Guinea	es fr pt
+非洲	ST	圣多美和普林西比	Sao Tome and Principe	pt
+非洲	CF	中非共和国	Central African Republic	fr
+非洲	TD	乍得	Chad	ar fr
+非洲	CD	刚果（金）	DR Congo	fr sw
+非洲	CG	刚果（布）	Republic of the Congo	fr
+非洲	AO	安哥拉	Angola	pt
+非洲	ET	埃塞俄比亚	Ethiopia	am so
+非洲	ER	厄立特里亚	Eritrea	ar en
+非洲	DJ	吉布提	Djibouti	fr ar so
+非洲	SO	索马里	Somalia	so ar
+非洲	KE	肯尼亚	Kenya	sw en
+非洲	TZ	坦桑尼亚	Tanzania	sw en
+非洲	UG	乌干达	Uganda	en sw
+非洲	RW	卢旺达	Rwanda	rw en fr sw
+非洲	BI	布隆迪	Burundi	fr en
+非洲	SC	塞舌尔	Seychelles	en fr
+非洲	KM	科摩罗	Comoros	fr ar
+非洲	MG	马达加斯加	Madagascar	mg fr
+非洲	MU	毛里求斯	Mauritius	en fr
+非洲	MZ	莫桑比克	Mozambique	pt
+非洲	MW	马拉维	Malawi	ny en
+非洲	ZM	赞比亚	Zambia	en ny
+非洲	ZW	津巴布韦	Zimbabwe	en sn
+非洲	BW	博茨瓦纳	Botswana	en
+非洲	NA	纳米比亚	Namibia	en af
+非洲	ZA	南非	South Africa	en zu xh af st
+非洲	SZ	斯威士兰	Eswatini	en
+非洲	LS	莱索托	Lesotho	st en
+大洋洲	AU	澳大利亚	Australia	en
+大洋洲	NZ	新西兰	New Zealand	en mi
+大洋洲	PG	巴布亚新几内亚	Papua New Guinea	en
+大洋洲	FJ	斐济	Fiji	en
+大洋洲	SB	所罗门群岛	Solomon Islands	en
+大洋洲	VU	瓦努阿图	Vanuatu	en fr
+大洋洲	WS	萨摩亚	Samoa	sm en
+大洋洲	TO	汤加	Tonga	en
+大洋洲	KI	基里巴斯	Kiribati	en
+大洋洲	TV	图瓦卢	Tuvalu	en
+大洋洲	NR	瑙鲁	Nauru	en
+大洋洲	MH	马绍尔群岛	Marshall Islands	en
+大洋洲	FM	密克罗尼西亚	Micronesia	en
+大洋洲	PW	帕劳	Palau	en
