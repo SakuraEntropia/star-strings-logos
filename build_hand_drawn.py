@@ -1,4 +1,4 @@
-"""Build three editable title marks and their reproducible SVG archive."""
+"""Build editable title marks and their reproducible SVG archive."""
 from pathlib import Path
 from zipfile import ZipFile, ZipInfo, ZIP_DEFLATED
 
@@ -9,6 +9,22 @@ P, L, D = '#6944BD', '#A080E7', '#352052'
 # Each line is a stroke or a folded face. A slash introduces a counter.
 # Coordinates are in the glyph's own 100-unit drafting square.
 CHINESE = {
+    '來': """
+    L 29,29 38,34 28,51 14,64 7,57 20,45
+    D 28,42 42,51 37,58 23,49
+    L 69,26 79,30 70,47 60,57 55,51
+    D 71,38 93,51 88,59 66,46
+    L 46,44 54,58 32,80 7,93 3,84 30,66
+    P 40,4 57,2 56,49 73,63 98,74 93,87 73,77 56,63 53,99 41,98 46,49
+    D 12,17 57,15 90,8 88,22 43,28 8,30""",
+    '樂': """
+    L 16,5 24,9 14,23 23,22 29,15 34,20 18,39 27,37 26,32 31,30 36,44 29,47 28,44 5,48 4,41 16,29 5,30 4,24
+    P 78,4 86,8 77,21 85,20 91,13 97,17 81,37 91,35 89,30 94,28 99,43 92,45 91,42 67,47 66,40 79,27 68,29 67,22
+    D 35,14 44,11 48,2 57,4 54,10 64,9 65,45 36,48 / 43,19 57,17 57,24 43,25 / 43,32 57,31 57,38 43,40
+    L 46,60 52,69 30,87 9,95 4,86 26,75
+    D 62,61 79,72 98,79 91,91 74,82 54,67
+    P 7,56 47,53 94,49 96,61 10,67
+    P 44,45 57,44 56,96 44,100 39,95 45,89""",
     '来': """
     L 10,85 39,64 50,45 53,67 44,74 14,96
     L 27,32 38,36 26,61 15,56
@@ -115,6 +131,10 @@ LAYOUT = {
         (-5,3,213,230,0), (202,76,117,145,-4), (304,13,185,201,6),
         (470,35,169,180,-4), (89,254,157,166,5),
         (247,226,201,232,-6), (454,229,208,215,4)]),
+    'zh-Hant': ('來自星星的弦樂', 787, 488, [
+        (10,3,195,230,0), (205,76,114,145,-4), (304,13,185,201,6),
+        (470,35,169,180,-4), (74,254,157,166,5),
+        (232,226,201,232,-6), (455,229,220,232,3)]),
     'ja': ('スターストリングスより', 880, 430, [
         (9,23,185,195,-7), (165,26,179,185,4), (335,22,116,179,-12),
         (435,15,169,199,-6), (607,90,174,115,4),
@@ -132,7 +152,20 @@ LAYOUT = {
 }
 
 
-def layers(ch, index):
+# The German edition adds a subtitle to the English/Italian book title.
+BOOK_BOXES = [
+    (13,69,61,98,3), (79,66,66,105,-3), (148,71,67,95,2), (218,60,71,104,-1),
+    (294,17,121,155,1), (416,10,112,163,-3), (525,13,115,166,0), (644,23,110,155,2),
+    (66,189,114,168,-2), (181,180,109,172,4), (292,193,103,164,-5),
+    (396,191,59,153,3), (458,184,104,167,1), (561,196,110,153,2),
+    (669,179,109,161,-3),
+]
+LAYOUT['en-it'] = ('FROM STAR STRINGS', 792, 380, BOOK_BOXES)
+LAYOUT['de'] = ('FROM STAR STRINGS', 792, 425, BOOK_BOXES)
+DE_SUBTITLE = 'EIN BAND ZU DEN STERNEN'
+
+
+def layers(ch, index, key):
     if ch in KANA:
         for ink, *rings in KANA[ch]:
             if ch == "ス" and index == 3:
@@ -145,11 +178,11 @@ def layers(ch, index):
         color = {'P': P, 'L': L, 'D': D}[ink]
         if ch == '星' and index == 3:
             color = {P: D, L: P, D: L}[color]
-        if ch == 'S' and index in (6, 14):
+        if ch == 'S' and index in ((6, 14) if key == 'en' else (4, 14)):
             color = {P: L, L: P, D: P}[color]
-        if ch == 'T' and index == 15:
+        if ch == 'T' and index in (5, 15):
             color = D if ink == 'L' else P
-        if ch in LATIN and 7 <= index < 14:
+        if (key == 'en' and 7 <= index < 14) or (key in ('de', 'en-it') and index < 4):
             color = D
         yield color, [[tuple(map(int, p.split(','))) for p in ring.split()]
                       for ring in coords.split('/')]
@@ -167,6 +200,10 @@ def path_data(rings, box):
 # Geometric sans for the small English signature. Widths measure the
 # centerlines, so even the narrow I gets the same space on either side.
 CAPTION = {
+    'B': (10, 'M0 0H6.5C10.4 0 10.4 4.8 6.5 4.8H0V0ZM0 4.8H6.8C11 4.8 11 10 6.8 10H0Z'),
+    'D': (11, 'M0 0H5C13 0 13 10 5 10H0Z'),
+    'Z': (10, 'M0 0H10L0 10H10'),
+    'U': (10, 'M0 0V5.7C0 11.7 10 11.7 10 5.7V0'),
     'S': (10, 'M9.6 1.4C7.8 -.5 .3 -.7 .3 2.6C.3 6.1 10 3.4 10 7.2C10 10.7 2 10.8 0 8.4'),
     'T': (10, 'M0 0H10M5 0V10'),
     'R': (10, 'M0 10V0H6.3C11 0 11 5.6 6.3 5.6H0M6.1 5.9L10 10'),
@@ -182,16 +219,16 @@ CAPTION = {
 }
 
 
-def caption(cx, y, scale):
+def caption(cx, y, scale, lines=('STRINGS', 'FROM THE', 'STARS')):
     rows = []
-    for row, line in enumerate(('STRINGS', 'FROM THE', 'STARS')):
+    for row, line in enumerate(lines):
         # Tighten the long middle line and open the last line slightly.
         tracking = (4.4, 4, 4.8)[row]
         glyphs = []
         x = 0
         for pos, ch in enumerate(line):
             if ch == ' ':
-                x += 5.5
+                x += 10 if len(lines) == 1 else 5.5
                 continue
             if line[pos-1:pos+1] == 'TA':
                 x -= 2.4
@@ -202,7 +239,7 @@ def caption(cx, y, scale):
         rows.append(f'<g transform="translate({left:.2f} {row*16})">{"".join(glyphs)}</g>')
     outlines = '\n'.join(rows)
     return (f'<g id="caption" transform="translate({cx} {y}) scale({scale})" '
-            'aria-label="STRINGS FROM THE STARS" fill="none" stroke-linecap="square">'
+            f'aria-label="{" ".join(lines)}" fill="none" stroke-linecap="square">'
             f'<g stroke="white" stroke-width="6" stroke-linejoin="round">{outlines}</g>'
             f'<g stroke="#171120" stroke-width="1.9">{outlines}</g></g>')
 
@@ -219,14 +256,15 @@ SHADOW = """<defs>
 
 def build(key):
     title, width, height, boxes = LAYOUT[key]
+    label = title + (' – ' + DE_SUBTITLE if key == 'de' else '')
     elements = [
         f'<svg xmlns="http://www.w3.org/2000/svg" width="{width}" height="{height}" '
-        f'viewBox="0 0 {width} {height}" role="img" aria-label="{title}">',
-        f'<title>{title}</title>', SHADOW,
+        f'viewBox="0 0 {width} {height}" role="img" aria-label="{label}">',
+        f'<title>{label}</title>', SHADOW,
         '<g id="title" filter="url(#shadow)" fill-rule="evenodd" stroke-linejoin="round">'
     ]
     for i, (ch, box) in enumerate(zip(title.replace(' ', ''), boxes, strict=True)):
-        paths = [(ink, path_data(rings, box)) for ink, rings in layers(ch, i)]
+        paths = [(ink, path_data(rings, box)) for ink, rings in layers(ch, i, key)]
         border = 5 if key == 'en' and 7 <= i < 14 else 9
         elements.append(f'<g id="{key}-{i+1}" data-letter="{ch}">')
         elements.append(f'<g fill="white" stroke="white" stroke-width="{border}">')
@@ -235,10 +273,12 @@ def build(key):
         elements.extend(f'<path fill="{ink}" d="{d}"/>' for ink, d in paths)
         elements.append('</g>')
     elements.append('</g>')
-    if key == 'zh':
+    if key in ('zh', 'zh-Hant'):
         elements.append(caption(709, 102, 1.37))
     if key == 'ja':
         elements.append(caption(691, 17, 1.46))
+    if key == 'de':
+        elements.append(caption(396, 383, 2.24, (DE_SUBTITLE,)))
     elements.append('</svg>')
     return ('\n'.join(elements)+'\n').encode('utf-8')
 
